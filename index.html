@@ -60,7 +60,30 @@ function bandFor(s){if(s>=85)return ['Felicidad floreciente','Estás reconociend
 function spin(){let lv=life.map((_,i)=>+document.getElementById('l'+i).value),sv=social.map((_,i)=>+document.getElementById('s'+i).value);let socialMean=sv.reduce((a,b)=>a+b,0)/sv.length;let digital= socialMean;let lifeMean=lv.reduce((a,b)=>a+b,0)/lv.length;currentScore=Math.round((lifeMean*.8+digital*.2)*10);let [b,e]=bandFor(currentScore);currentBand=b;document.getElementById('score').textContent=currentScore+'/100';document.getElementById('band').textContent=b;document.getElementById('explain').textContent=e;document.getElementById('bar').style.width=currentScore+'%';document.getElementById('reflection').textContent=reflectionFor(currentScore,sv);document.getElementById('stepText').textContent=stepFor(lv,sv);document.getElementById('shareScore').textContent=currentScore+'/100';document.getElementById('shareBand').textContent=b;document.getElementById('err').textContent='';document.getElementById('outcome').classList.remove('hidden');document.getElementById('outcome').scrollIntoView({behavior:'smooth'});let rot=1080+Math.floor(Math.random()*360);document.getElementById('wheel').style.transform=`rotate(${rot}deg)`;if(document.getElementById('sound').checked)playChime();}
 function reflectionFor(s,sv){if(s>=85)return 'Tu bienestar parece apoyarse en varias áreas importantes. Agradece lo que has construido y recuerda que también puedes pedir ayuda cuando la necesites.';if(s>=70)return 'No confundas una etapa difícil con una vida infeliz. Hay recursos dentro de ti y personas alrededor que pueden ayudarte a seguir creciendo.';if(s>=50)return 'La felicidad no es estar bien todo el tiempo. A veces comienza cuando dejamos de aparentar, nombramos lo que sentimos y damos espacio a nuestras necesidades.';if(s>=30)return 'No te exijas sonreír para demostrar que estás bien. Date permiso de descansar, hablar y recibir apoyo. Tu dignidad no depende de tu estado de ánimo.';return 'No eres una puntuación. Si hoy pesa demasiado, acércate a alguien de confianza o a un profesional. Pedir ayuda también es un acto de valentía.'}
 function stepFor(lv,sv){let all=lv.map((v,i)=>({v,n:life[i][1]})).concat(sv.map((v,i)=>({v,n:social[i][1]}))).sort((a,b)=>a.v-b.v);let low=all[0];return `Esta semana dedica 10 minutos a fortalecer “${low.n}”: escribe qué necesitas, habla con alguien de confianza o realiza una acción pequeña y concreta.`}
-function shareResult(){let msg=`🎡 Mi resultado en La Ruleta de la Felicidad: ${currentScore}/100 · ${currentBand}.\\n\\n${document.getElementById('reflection').textContent}\\n\\nMi siguiente paso: ${document.getElementById('stepText').textContent}\\n\\nHaz tu propia evaluación. #RuletaDeLaFelicidad`;if(navigator.share){navigator.share({title:'La Ruleta de la Felicidad',text:msg}).catch(()=>{})}else if(navigator.clipboard){navigator.clipboard.writeText(msg).then(()=>alert('Texto copiado. ¡Compártelo en TikTok!'))}else{prompt('Copia tu resultado:',msg)}}
+
+function shareResult() {
+  let msg = `🎡 Mi resultado en La Ruleta de la Felicidad: ${currentScore}/100 · ${currentBand}.
+
+${document.getElementById('reflection').textContent}
+
+Mi siguiente paso: ${document.getElementById('stepText').textContent}
+
+Haz tu propia evaluación. #RuletaDeLaFelicidad`;
+
+  if (navigator.share) {
+    navigator.share({
+      title: 'La Ruleta de la Felicidad',
+      text: msg
+    }).catch(() => {});
+  } else if (navigator.clipboard) {
+    navigator.clipboard.writeText(msg).then(() => {
+      alert('Texto copiado. ¡Compártelo!');
+    });
+  } else {
+    prompt('Copia tu resultado:', msg);
+  }
+}
+
 
 function playChime(){try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;const c=new C();[523.25,659.25,783.99].forEach((f,i)=>{let o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(.0001,c.currentTime+i*.12);g.gain.exponentialRampToValueAtTime(.09,c.currentTime+i*.12+.03);g.gain.exponentialRampToValueAtTime(.0001,c.currentTime+i*.12+.28);o.connect(g);g.connect(c.destination);o.start(c.currentTime+i*.12);o.stop(c.currentTime+i*.12+.3)});setTimeout(()=>c.close(),1200)}catch(e){}}
 function downloadCard(){const c=document.createElement('canvas');c.width=1080;c.height=1350;const x=c.getContext('2d');let g=x.createLinearGradient(0,0,1080,1350);g.addColorStop(0,'#30204c');g.addColorStop(1,'#100d20');x.fillStyle=g;x.fillRect(0,0,1080,1350);x.strokeStyle='#ffd36e';x.lineWidth=8;x.beginPath();x.roundRect(35,35,1010,1280,48);x.stroke();x.textAlign='center';x.fillStyle='#ffd36e';x.font='bold 58px system-ui';x.fillText('☀ LA RULETA DE LA FELICIDAD',540,220);x.fillStyle='#fff9f0';x.font='bold 48px system-ui';x.fillText('MI ÍNDICE DE BIENESTAR',540,390);x.fillStyle='#ffd36e';x.font='900 190px system-ui';x.fillText(currentScore+'/100',540,650);x.fillStyle='#fff9f0';x.font='bold 58px system-ui';x.fillText(currentBand,540,790);x.fillStyle='#c7bfd9';x.font='38px system-ui';wrapText(x,document.getElementById('reflection').textContent,540,900,850,58);x.fillStyle='#79e0c1';x.font='bold 38px system-ui';x.fillText('Tu valor no cabe en una puntuación.',540,1190);x.fillStyle='#c7bfd9';x.font='28px system-ui';x.fillText('Haz tu propia reflexión · #RuletaDeLaFelicidad',540,1250);let a=document.createElement('a');a.download='mi-resultado-ruleta-de-la-felicidad.png';a.href=c.toDataURL('image/png');a.click()}
